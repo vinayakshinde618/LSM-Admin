@@ -1,410 +1,224 @@
-import { GridContainer } from "../../components/common/Gridcontainer/Gridcontainer";
-import CustomBreadcrumb from "../../components/common/Breadcrumb/Breadcrumb";
-import { CustomTable } from "../../components/common/CustomTable/CustomTable";
-import feather from 'feather-icons';
-import { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 const Dashboard = () => {
-     useEffect(() => {
-             feather.replace(); // Initialize Feather icons
-     }, []);
-    const gridData = [
-        {
-            title: 'Live Projects',
-            count: '6',
-            badge: '0',
-            status: 'Projects runnig on late',
-        },
-        {
-            title: 'Inprocess Job Card',
-            count: '2',
-            badge: '0',
-            status: 'Process Delayed',
-        },
-        {
-            title: 'Due Maintenance - This Week',
-            count: '5',
-            badge: '21',
-            status: 'Due Tasks',
-        },
-        {
-            title: 'Pending Tasks',
-            count: '5',
-            badge: '1',
-            status: 'Delayed Tasks',
-        },
-    ];
+    const seatsPerFloor = 60;
+    const [currentFloor, setCurrentFloor] = useState(1);
+    const [floors, setFloors] = useState({});
+    const [selectedSeat, setSelectedSeat] = useState(null);
+    const [searchQuery, setSearchQuery] = useState("");
 
-    const columns = [
-        {
-            key: 'drawing_number',
-            label: 'Drawing Number',
-            render: (row) => (
-                <>
-                    <span className='fw-bold text-muted'>
-                        {row.drawing_number}
-                    </span>
-                    {/* <br></br>
-                    <span className='font-size-11'>Plant: {row.plant}</span> */}
-                </>
-            ),
-        },
-        { key: 'description', label: 'Description' },
-        { key: 'qty', label: 'Quantity' },
-        { key: 'memo_number', label: 'Memo Number' },
-        { key: 'new_modified', label: 'New/Modified' },
-        {
-            key: 'status',
-            label: 'Status (%)',
+    // Create sample seats
+    const randomDate = (fromDays) => {
+        const today = new Date();
+        const d = new Date(today);
+        d.setDate(today.getDate() + fromDays);
+        return d.toISOString().slice(0, 10);
+    };
 
-            render: (row) => {
-                const statusValue = parseInt(row.status);
+    const makeSampleSeats = (floor) => {
+        const arr = [];
+        for (let i = 1; i <= seatsPerFloor; i++) {
+            const id = (floor - 1) * seatsPerFloor + i;
+            const stateRand = Math.random();
+            let status = "available",
+                student = null,
+                start = null,
+                end = null,
+                type = "Full Day",
+                paid = "0";
 
-                return (
-                    <>
-                        <span>{statusValue}% Completed</span>
-                        <div
-                            className='progress mt-1'
-                            style={{ height: '5px' }}
-                        >
-                            <div
-                                className='progress-bar bg-success'
-                                role='progressbar'
-                                style={{
-                                    width: `${statusValue}%`,
-                                    height: '5px',
-                                }}
-                                aria-valuenow={statusValue}
-                                aria-valuemin='0'
-                                aria-valuemax='100'
-                            ></div>
-                        </div>
-                    </>
-                );
-            },
-        },
-    ];
-     const column1 = [
-         {
-             key: 'gate',
-             label: 'GATE',
-             render: (row) => (
-                 <>
-                     <span className='fw-bold text-muted'>{row.gate}</span>
-                     <br></br>
-                     <span className='font-size-11'>
-                         Project: {row.project}
-                     </span>
-                 </>
-             ),
-         },
-         { key: 'task', label: 'TASK' },
-         { key: 'plannedstartdate', label: 'PLANNED START DATE' },
-         { key: 'plannedenddate', label: 'PLANNED END DATE' },
-         { key: 'sendreminder', label: 'SEND REMINDER' },
-         {
-             key: 'status',
-             label: 'STATUS',
-             render: (row) => (
-                 <>
-                     <span className='fs-11 text-primary badge px-2 py-2 card-span'>
-                         {row.status}
-                     </span>
-                 </>
-             ),
-         },
-     ];
-    const data = [
-        {
-            drawing_number: '075-PM-1611005-RTT-TR5',
-            description: '3-4 FLANGR FIXTURE',
-            qty: 1,
-            memo_number: 31,
-            new_modified: 'NEW',
-            status: '15% Completed',
-        },
-        {
-            drawing_number: '076-PM-1611006-RTT-TR6',
-            description: '2-3 PIPE SUPPORT',
-            qty: 2,
-            memo_number: 32,
-            new_modified: 'MODIFIED',
-            status: '70% Completed',
-        },
-        {
-            drawing_number: '077-PM-1611007-RTT-TR7',
-            description: '1-2 BOLT ASSEMBLY',
-            qty: 3,
-            memo_number: 33,
-            new_modified: 'NEW',
-            status: '30% Completed',
-        },
-        {
-            drawing_number: '076-PM-1611006-RTT-TR8',
-            description: '3-4 PIPE SUPPORT',
-            qty: 4,
-            memo_number: 34,
-            new_modified: 'MODIFIED',
-            status: '20% Completed',
-        },
-        {
-            drawing_number: '077-PM-1611007-RTT-TR9',
-            description: '4-5 BOLT ASSEMBLY',
-            qty: 5,
-            memo_number: 35,
-            new_modified: 'NEW',
-            status: '50% Completed',
-        },
-        {
-            drawing_number: '077-PM-1611007-RTT-TR10',
-            description: '5-6 BOLT ASSEMBLY',
-            qty: 6,
-            memo_number: 36,
-            new_modified: 'MODIFIED',
-            status: '90% Completed',
-        },
-    ];
-    const data1 = [
-        {
-            gate: 'LL Gate 3',
-            project: 'LL-LogicAR',
-            task: 'Interfacing',
-            plannedstartdate: 'Not Set',
-            plannedenddate: 'Not Set',
-            sendreminder: 'Yes',
-            status: 'open',
-        },
-    ];
-    const complaints = [
-        {
-            id: 'T250023',
-            title: 'Demo testing by shubham',
-            assignedTo: 'LL Rahul LL Malani',
-            type: 'External Complaint',
-            status: 'Open',
-        },
-        {
-            id: 'T250024',
-            title: 'Demo testing by Raj',
-            assignedTo: 'LL Suresh LL Kumar',
-            type: 'External Complaint',
-            status: 'Open',
-        },
-        {
-            id: 'T250024',
-            title: 'Demo testing by Raj',
-            assignedTo: 'LL Suresh LL Kumar',
-            type: 'External Complaint',
-            status: 'close',
-        },
-        {
-            id: 'T250025',
-            title: 'Demo testing by shubham for error validation',
-            assignedTo: 'LL Suresh LL Kumar',
-            type: 'External Complaint',
-            status: 'close',
-        },
-    ];
-     const tasks = [
-         {
-             id: 'T250023',
-             title: 'Test Task 11',
-             fromTeam: 'LL Team',
-             toTeam: 'LL Team',
-             assignedBy: 'LL Rahul LL Malani',
-             type: 'External Complaint',
-             status: 'Open',
-         },
-         {
-             id: 'T250024',
-             title: 'Test Task 12',
-             fromTeam: 'LL Team',
-             toTeam: 'LL Team',
-             assignedBy: 'LL Rahul LL Malani',
-             type: 'External Complaint',
-             status: 'Open',
-         },
-     ];
+            if (stateRand > 0.4) {
+                status = "booked";
+                const daysLeft = Math.floor(Math.random() * 10) - 3;
+                start = randomDate(-20);
+                end = randomDate(daysLeft);
+                if (daysLeft <= 0 && Math.random() > 0.3) status = daysLeft === 0 ? "last" : "expired";
+                if (daysLeft > 0 && daysLeft <= 3) status = "near";
+                type = Math.random() > 0.5 ? "Half Day" : "Full Day";
+                student = `Student ${id}`;
+                paid = `₹${Math.floor(Math.random() * 2000 + 500)}`;
+            }
+            arr.push({ id, status, student, start, end, type, paid });
+        }
+        return arr;
+    };
+
+    // Initialize floors
+    useEffect(() => {
+        setFloors({
+            1: makeSampleSeats(1),
+            2: makeSampleSeats(2),
+            3: makeSampleSeats(3),
+        });
+    }, []);
+
+    // Handle seat selection
+    const selectSeat = (seat) => {
+        setSelectedSeat(seat);
+    };
+
+    // Render seats for the current floor
+    const renderSeats = () => {
+        if (!floors[currentFloor]) return null;
+
+        const data = floors[currentFloor].filter((s) =>
+            s.student?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            String(s.id).includes(searchQuery) ||
+            !searchQuery
+        );
+
+        return data.map((seat) => {
+            let bgColor = "#e2e8f0";
+            let textColor = "#1e293b";
+
+            if (seat.status === "booked") {
+                bgColor = "#3cb371";
+                textColor = "#fff";
+            } else if (seat.status === "near") {
+                bgColor = "#ffa500";
+                textColor = "#fff";
+            } else if (seat.status === "last") {
+                bgColor = "#ff4c4c";
+                textColor = "#fff";
+            }
+
+            return (
+                <div
+                    key={seat.id}
+                    className="text-center p-2 rounded cursor-pointer transition-all"
+                    style={{
+                        background: bgColor,
+                        color: textColor,
+                        cursor: "pointer",
+                        transition: "all 0.2s"
+                    }}
+                    title={seat.student ? `${seat.student} • ${seat.type} • Ends: ${seat.end}` : "Available"}
+                    onClick={() => selectSeat(seat)}
+                >
+                    <div className="fw-bold">{seat.id}</div>
+                    <div style={{ fontSize: "10px", fontWeight: 600 }}>{seat.status.toUpperCase()}</div>
+                </div>
+            );
+        });
+    };
+
+    // Summary counts
+    const updateSummary = () => {
+        const all = Object.values(floors).flat();
+        const total = all.length;
+        const booked = all.filter((s) => ["booked", "near", "last"].includes(s.status)).length;
+        const available = all.filter((s) => s.status === "available").length;
+        const near = all.filter((s) => s.status === "near").length;
+        const last = all.filter((s) => s.status === "last").length;
+        return { total, booked, available, near, last };
+    };
+
+    const summary = updateSummary();
+
     return (
-        <>
-            <CustomBreadcrumb />
-            <div className='maincontainerwrapper'>
-                <GridContainer items={gridData} columns={4} />
-                <div className='card py-3 px-3 mb-3'>
-                    <h4 className='card-title py-3 px-2 text-muted'>
-                        Project Tracker
-                    </h4>
+        <div className="min-vh-100 bg-light">
+            <link
+                href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+                rel="stylesheet"
+            />
 
-                    <div className='table-wrapper'>
-                        <CustomTable
-                            columns={columns}
-                            data={data}
-                            showFilters={false}
-                        />
+            <div className="container-fluid p-3 p-md-4">
+                {/* Summary Cards */}
+                <div className="row g-3 mb-4">
+                    <div className="col-6 col-md-4 col-lg">
+                        <div className="card border-0 shadow-sm h-100">
+                            <div className="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 className="text-muted mb-1 small">Total Seats</h6>
+                                    <h3 className="mb-0 fw-bold">{summary.total}</h3>
+                                </div>
+                                <div style={{ fontSize: "28px" }}>📚</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="col-6 col-md-4 col-lg">
+                        <div className="card border-0 shadow-sm h-100">
+                            <div className="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 className="text-muted mb-1 small">Booked</h6>
+                                    <h3 className="mb-0 fw-bold">{summary.booked}</h3>
+                                </div>
+                                <div style={{ fontSize: "28px" }}>✅</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="col-6 col-md-4 col-lg">
+                        <div className="card border-0 shadow-sm h-100">
+                            <div className="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 className="text-muted mb-1 small">Available</h6>
+                                    <h3 className="mb-0 fw-bold">{summary.available}</h3>
+                                </div>
+                                <div style={{ fontSize: "28px" }}>🟡</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="col-6 col-md-6 col-lg">
+                        <div className="card border-0 shadow-sm h-100">
+                            <div className="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 className="text-muted mb-1 small">Expiring Soon</h6>
+                                    <h3 className="mb-0 fw-bold">{summary.near}</h3>
+                                </div>
+                                <div style={{ fontSize: "28px" }}>⚠️</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="col-12 col-md-6 col-lg">
+                        <div className="card border-0 shadow-sm h-100">
+                            <div className="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 className="text-muted mb-1 small">Ends Today</h6>
+                                    <h3 className="mb-0 fw-bold">{summary.last}</h3>
+                                </div>
+                                <div style={{ fontSize: "28px" }}>🔴</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div className='mb-3'>
-                    <div className='row g-3'>
-                        {' '}
-                        {/* 'g-3' adds gap between columns */}
-                        <div className='col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7'>
-                            <div className='card'>
-                                <div className='card-header bg-white'>
-                                    {' '}
-                                    <h4 className='card-title py-2 px-2 text-muted'>
-                                        Gate wise status
-                                    </h4>
-                                </div>
-                                <div className='card-body'></div>
-                            </div>
-                        </div>
-                        <div className='col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5'>
-                            <div className='card'>
-                                <div className='card-header bg-white'>
-                                    <h4 className='card-title py-2 px-2 text-muted'>
-                                        Historical Data
-                                    </h4>
-                                </div>
-                                <div className='card-body'></div>
-                            </div>
-                        </div>
+
+                {/* Floor Tabs */}
+                <div className="mb-4">
+                    <div className="btn-group w-100 w-md-auto" role="group">
+                        {[1, 2, 3].map((f) => (
+                            <button
+                                key={f}
+                                type="button"
+                                className={`btn ${currentFloor === f ? 'btn-primary' : 'btn-outline-primary'}`}
+                                onClick={() => setCurrentFloor(f)}
+                            >
+                                Floor {f}
+                            </button>
+                        ))}
                     </div>
                 </div>
-                <div className='card py-3 px-3 mb-3'>
-                    <div className='table-wrapper'>
-                        <div className='d-flex justify-content-between align-items-center px-2'>
-                            <h4 className='card-title py-3 px-2 text-muted'>
-                                Project Pending Task
-                            </h4>
-                            <div className='d-flex align-items-center'>
-                                <i
-                                    data-feather='briefcase'
-                                    className='me-2'
-                                ></i>{' '}
-                                <label className='text-muted me-2 fw-bold font-size-11'>
-                                    PROJECT:
-                                </label>
-                                <select className='form-select form-select-sm'>
-                                    <option>LL-LOGICAROHIT</option>
-                                    <option>Project 1</option>
-                                    <option>Project 2</option>
-                                </select>
-                            </div>
-                        </div>
-                        <CustomTable
-                            columns={column1}
-                            data={data1}
-                            showFilters={false}
-                        />
-                    </div>
-                </div>
-                <div className='row g-3'>
-                    {' '}
-                    <div className='col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6'>
-                        <div className='card'>
-                            <div className='card-header bg-white'>
-                                {' '}
-                                <h4 className='card-title py-2 px-2 text-muted'>
-                                    Task Assign To Me
-                                </h4>
-                            </div>
-                            <div className='card-body custom-scrollbar'>
-                                <div className='complaint-list'>
-                                    {tasks.map((task, index) => (
-                                        <div
-                                            className='complaint-card'
-                                            key={index}
-                                        >
-                                            <div className='card-body d-flex align-items-center justify-content-between p-2 gap-2'>
-                                                <div
-                                                    className='complaint-info font-size-11 flex-shrink-1 overflow-hidden text-truncate'
-                                                    style={{ minWidth: 0 }}
-                                                >
-                                                    <div className=''>
-                                                        <h6 className='fw-bold mb-1 text-muted text-truncate text-ellipsis'>
-                                                            {task.title}
-                                                        </h6>
-                                                        <span className='complaint-id ms-2 text-danger'>
-                                                            {task.id}
-                                                        </span>
-                                                    </div>
 
-                                                    <p className='mb-0 text-muted'>
-                                                        <span>From Team:</span>{' '}
-                                                        {task.fromTeam} <br />
-                                                        <span>
-                                                            To Team:
-                                                        </span>{' '}
-                                                        {task.toTeam} <br />
-                                                        <span>
-                                                            Assigned By:
-                                                        </span>{' '}
-                                                        {task.assignedBy}
-                                                    </p>
-                                                </div>
-
-                                                <div className='d-flex align-items-center flex-grow-0 text-muted small'>
-                                                    <span className='me-2 text-nowrap'>
-                                                        {task.type}
-                                                    </span>
-                                                    <span className='fs-11 text-primary badge px-2 py-2 card-span'>
-                                                        {task.status}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className='col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6'>
-                        <div className='card'>
-                            <div className='card-header bg-white'>
-                                <h4 className='card-title py-2 px-2 text-muted'>
-                                    External Customer Complaint
-                                </h4>
-                            </div>
-                            <div className='card-body custom-scrollbar'>
-                                <div className='complaint-list'>
-                                    {complaints.map((complaint, index) => (
-                                        <div
-                                            className='complaint-card'
-                                            key={index}
-                                        >
-                                            <div className='card-body d-flex align-items-center justify-content-between p-2 gap-2'>
-                                                <div className='complaint-info font-size-11 me-auto flex-shrink-1 overflow-hidden text-truncate'>
-                                                    <h6 className='fw-bold mb-1 text-muted text-truncate text-ellipsis'>
-                                                        {complaint.title}
-                                                    </h6>
-                                                    <span className='complaint-id'>
-                                                        {complaint.id}
-                                                    </span>
-                                                    <p className='mb-1 assigned-to text-muted'>
-                                                        <span>
-                                                            Assigned To:
-                                                        </span>{' '}
-                                                        {complaint.assignedTo}
-                                                    </p>
-                                                </div>
-                                                <div className='d-flex align-items-center flex-nowrap text-muted font-size-13'>
-                                                    <span className='me-2 text-nowrap'>
-                                                        {complaint.type}
-                                                    </span>
-                                                    <span className='fs-11 text-primary badge px-2 py-2 card-span'>
-                                                        {complaint.status}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
+                {/* Seat Map + Right Panel */}
+                <div className="col-12">
+                    <div className="card border-0 shadow-sm">
+                        <div className="card-body">
+                            <h5 className="card-title mb-1">Floor Seat Map</h5>
+                            <p className="text-muted small mb-3">
+                                Click a seat to view details • Hover for quick info
+                            </p>
+                            <div
+                                className="d-grid gap-2"
+                                style={{
+                                    gridTemplateColumns: "repeat(auto-fill, minmax(60px, 1fr))"
+                                }}
+                            >
+                                {renderSeats()}
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 };
 

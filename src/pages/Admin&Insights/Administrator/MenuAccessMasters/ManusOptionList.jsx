@@ -13,14 +13,14 @@ const MenusOptionsList = () => {
     }, []);
     const menus = [
         { id: 1, name: 'Client Management' },
-        { id: 2, name: 'Work Order Management' },
-        { id: 3, name: 'Operation Management' },
-        { id: 4, name: 'Client Management' },
-        { id: 5, name: 'Work Order Management' },
-        { id: 6, name: 'Production Schedule' },
-        { id: 7, name: 'Job Card' },
-        { id: 8, name: 'Quality Assurance' },
-        { id: 9, name: 'Dispatch' },
+        // { id: 2, name: 'Work Order Management' },
+        // { id: 3, name: 'Operation Management' },
+        // { id: 4, name: 'Client Management' },
+        // { id: 5, name: 'Work Order Management' },
+        // { id: 6, name: 'Production Schedule' },
+        // { id: 7, name: 'Job Card' },
+        // { id: 8, name: 'Quality Assurance' },
+        // { id: 9, name: 'Dispatch' },
      
     ];
 

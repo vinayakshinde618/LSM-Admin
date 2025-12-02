@@ -26,56 +26,38 @@ const Header = ({ toggleSidebar, isMobile }) => {
             items: [
                 { name: 'Menu Masters', path: '/menu-masters' },
                 { name: 'Menu Access Masters', path: '/menu-access-masters' },
+                { name: 'Terms & Condition', path: '/terms-and-conditions-masters' },
+            ],
+        },
+        Organization: {
+            icon: 'home',
+            items: [
+                // Physical Infrastructure
                 { name: 'Branch Master', path: '/branch-masters' },
                 { name: 'Floor Masters', path: '/floor-masters' },
                 { name: 'Seat Masters', path: '/seat-masters' },
+                { name: 'Seat Slot Masters', path: '/seat-slot-masters' },
+                { name: 'Library Facility Masters', path: '/library-facility-masters' },
+
+                // Finance & Expenses
+                { name: 'Expenses Type Masters', path: '/expense-type-masters' },
             ],
         },
-        'User Management': {
+        UserManagement: {
             icon: 'users',
             items: [
+                // Roles & Users
                 { name: 'Role Masters', path: '/role-masters' },
-                { name: 'User Masters', path: '/users-masters' },
-                { name: 'Country Masters', path: '/country-masters' },
-                { name: 'State Masters', path: '/state-masters' },
-                { name: 'City Masters', path: '/city-masters' },
-            ],
-        },
-        'Machine & Operation': {
-            icon: 'tool',
-            items: [
-                {
-                    name: 'Machine Masters',
-                    path: '/machine-masters',
-                },
-                {
-                    name: 'Operation Type Masters',
-                    path: '/operation-type-masters',
-                },
-                { name: 'Operation Masters', path: '/operation-masters' },
-                {
-                    name: 'Machine Operation Mappings',
-                    path: '/machine-operation-mappings',
-                },
-            ],
-        },
-        'Item Management': {
-            icon: 'box',
-            items: [
-                { name: 'Item Categories', path: '/item-categories' },
-                { name: 'Item Masters', path: '/item-masters' },
-                { name: 'Item Boms', path: '/item-boms' },
-                {
-                    name: 'Item design documents',
-                    path: '/item-design-documents',
-                },
-            ],
-        },
-        'Quality Assurance': {
-            icon: 'check-circle',
-            items: [
-                { name: 'QA Checklist Types', path: '/quality-checlist-types' },
-                { name: 'QA Checklists', path: '/quality-checlists' },
+                { name: 'User Masters', path: '/user-masters' },
+                { name: 'Student Masters', path: '/student-masters' },
+
+                // Plans & Payments
+                { name: 'Payment Plan Masters', path: '/payment-plan-masters' },
+
+                // Future location masters (commented)
+                // { name: 'Country Masters', path: '/country-masters' },
+                // { name: 'State Masters', path: '/state-masters' },
+                // { name: 'City Masters', path: '/city-masters' },
             ],
         },
         // 'Quality Assurance': {

@@ -10,7 +10,7 @@ import smlogo from '../../../assets/LogicAbsolute-48x48.png';
 import '../../../style/fonts.css'
 import feather from 'feather-icons';
 
-const Sidebar = ({ isOpen,isMobile}) => {
+const Sidebar = ({ isOpen, isMobile }) => {
     const [openMenus, setOpenMenus] = useState({
         clientManagement: false,
         operationsManagement: false,
@@ -22,9 +22,9 @@ const Sidebar = ({ isOpen,isMobile}) => {
     const [hoverOpen, setHoverOpen] = useState(false);
     const location = useLocation();
     const pathName = location.pathname;
-     useEffect(() => {
-         feather.replace(); // Initialize Feather icons
-     }, []);
+    useEffect(() => {
+        feather.replace(); // Initialize Feather icons
+    }, []);
     const toggleMenu = (menu) => {
         setOpenMenus((prevState) => ({
             ...prevState,
@@ -44,9 +44,8 @@ const Sidebar = ({ isOpen,isMobile}) => {
     };
     return (
         <div
-            className={`sidebar ${
-                isOpen || hoverOpen ? 'sidebar-open' : 'sidebar-closed'
-            }`}
+            className={`sidebar ${isOpen || hoverOpen ? 'sidebar-open' : 'sidebar-closed'
+                }`}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >
@@ -63,287 +62,61 @@ const Sidebar = ({ isOpen,isMobile}) => {
             </div>
             <div className='flex-grow-1 custom-scroll p-1'>
                 <ul className='nav flex-column'>
-                    <li className='nav-item'>
-                        <span
-                            className={`text-muted fw-bold font-inter ${
-                                isOpen || hoverOpen
-                                    ? ''
-                                    : 'd-flex align-items-center justify-content-center fs-4'
-                            }`}
+                    <li
+                        className={`nav-item-li ${pathName === '/dashboard' ? 'active' : ''}`}
+                    >
+                        <Link
+                            to='/dashboard'
+                            className='nav-link d-flex align-items-center text-black text-muted'
                         >
-                            {isOpen || hoverOpen
-                                ? 'CUSTOMER MANAGEMENT'
-                                : '...'}
-                        </span>
+                            <i data-feather='grid' className='me-2 custom-icon'></i> Dashboard
+                        </Link>
                     </li>
+
+                    <li
+                        className={`nav-item-li ${pathName === '/seat-booking' ? 'active' : ''}`}
+                    >
+                        <Link
+                            to='/seat-booking'
+                            className='nav-link d-flex align-items-center text-black text-muted'
+                        >
+                            <i data-feather='layout' className='me-2 custom-icon'></i> Seat Booking Management
+                        </Link>
+                    </li>
+
                     <li className='nav-item-li'>
                         <Link
-                            to=''
+                            to='#'
                             className='nav-link d-flex align-items-center text-black text-muted'
                             onClick={(e) => {
                                 e.preventDefault(); // Prevents navigation
                                 toggleMenu('clientManagement');
                             }}
                         >
-                            <i
-                                data-feather='users'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) && 'Client Management'}
+                            <i data-feather='bar-chart-2' className='me-2 custom-icon'></i> {(isOpen || hoverOpen) && 'Reports'}
                             <span className='ms-auto'>
                                 <FontAwesomeIcon
-                                    icon={
-                                        openMenus.clientManagement
-                                            ? faChevronDown
-                                            : faChevronRight
-                                    }
+                                    icon={openMenus.clientManagement ? faChevronDown : faChevronRight}
                                     className='cursor-pointer'
                                 />
                             </span>
                         </Link>
                     </li>
+
                     {openMenus.clientManagement && (
-                        <ul className='nav flex-column'>
-                            <li
-                                className={`nav-item-li ${
-                                    pathName === '/client-masters'
-                                        ? 'active'
-                                        : ''
-                                }`}
-                            >
+                        <ul className='nav flex-column ms-3'>
+                            <li className={`nav-item-li ${pathName === '/expenses-report' ? 'active' : ''}`}>
                                 <Link
-                                    to='/client-masters'
+                                    to='/expenses-report'
                                     className='nav-link d-flex align-items-center text-black text-muted'
                                 >
-                                    {(isOpen || hoverOpen) && 'Client Masters'}
+                                    <i data-feather='file-text' className='me-2 custom-icon'></i> {(isOpen || hoverOpen) && 'Expenses Report'}
                                 </Link>
                             </li>
                         </ul>
                     )}
-                    <li className='nav-item'>
-                        <span
-                            className={`text-muted fw-bold font-inter ${
-                                isOpen || hoverOpen
-                                    ? ''
-                                    : 'd-flex align-items-center justify-content-center fs-4'
-                            }`}
-                        >
-                            {isOpen || hoverOpen ? 'ORDER MANAGEMENT' : '...'}
-                        </span>
-                    </li>
-                    <li
-                        className={`nav-item-li ${
-                            pathName === '/work-order' ? 'active' : ''
-                        }`}
-                    >
-                        <Link
-                            to='/work-order'
-                            className='nav-link d-flex align-items-center text-black text-muted'
-                        >
-                            <i
-                                data-feather='clipboard'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) && 'Work Order Management'}
-                        </Link>
-                    </li>
-                    <li className='nav-item-li'>
-                        <Link
-                            to=''
-                            className='nav-link d-flex align-items-center text-black text-muted'
-                            onClick={(e) => {
-                                e.preventDefault(); // Prevents navigation
-                                toggleMenu('operationsManagement');
-                            }}
-                        >
-                            <i
-                                data-feather='activity'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) && 'Operations Management'}
-                            <span className='ms-auto'>
-                                <FontAwesomeIcon
-                                    icon={
-                                        openMenus.operationsManagement
-                                            ? faChevronDown
-                                            : faChevronRight
-                                    }
-                                    className='cursor-pointer'
-                                />
-                            </span>
-                        </Link>
-                    </li>
-                    {openMenus.operationsManagement && (
-                        <ul className='nav flex-column'>
-                            <li
-                                className={`nav-item-li ${
-                                    pathName === '/projects' ? 'active' : ''
-                                }`}
-                            >
-                                <Link
-                                    to='/projects'
-                                    className='nav-link d-flex align-items-center text-black text-muted'
-                                >
-                                    {(isOpen || hoverOpen) &&
-                                        'Order Operation Mappings'}
-                                </Link>
-                            </li>
-                        </ul>
-                    )}
-                    <li className='nav-item'>
-                        <span
-                            className={`text-muted fw-bold font-inter ${
-                                isOpen || hoverOpen
-                                    ? ''
-                                    : 'd-flex align-items-center justify-content-center fs-4'
-                            }`}
-                        >
-                            {isOpen || hoverOpen ? 'PRODUCTION' : '...'}
-                        </span>
-                    </li>
-                    <li
-                        className={`nav-item-li ${
-                            pathName === '/customers' ? 'active' : ''
-                        }`}
-                    >
-                        <Link
-                            to='/customers'
-                            className='nav-link d-flex align-items-center text-black text-muted'
-                        >
-                            <i
-                                data-feather='layers'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) && 'Production Schedule'}
-                        </Link>
-                    </li>
-                    <li
-                        className={`nav-item-li ${
-                            pathName === '/customers' ? 'active' : ''
-                        }`}
-                    >
-                        <Link
-                            to='/customers'
-                            className='nav-link d-flex align-items-center text-black text-muted'
-                        >
-                            <i
-                                data-feather='briefcase'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) && 'Job Card'}
-                        </Link>
-                    </li>
-                    <li
-                        className={`nav-item-li ${
-                            pathName === '/customers' ? 'active' : ''
-                        }`}
-                    >
-                        <Link
-                            to='/customers'
-                            className='nav-link d-flex align-items-center text-black text-muted'
-                        >
-                            <i
-                                data-feather='check-circle'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) && 'Quality Assurance'}
-                        </Link>
-                    </li>
-                    <li
-                        className={`nav-item-li ${
-                            pathName === '/customers' ? 'active' : ''
-                        }`}
-                    >
-                        <Link
-                            to='/customers'
-                            className='nav-link d-flex align-items-center text-black text-muted'
-                        >
-                            <i
-                                data-feather='send'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) && 'Dispatch'}
-                        </Link>
-                    </li>
-                    <li className='nav-item'>
-                        <span
-                            className={`text-muted fw-bold font-inter ${
-                                isOpen || hoverOpen
-                                    ? ''
-                                    : 'd-flex align-items-center justify-content-center fs-4'
-                            }`}
-                        >
-                            {isOpen || hoverOpen
-                                ? 'MACHINE MAINTENANCE'
-                                : '...'}
-                        </span>
-                    </li>
-                    <li
-                        className={`nav-item-li ${
-                            pathName === '/customers' ? 'active' : ''
-                        }`}
-                    >
-                        <Link
-                            to='/customers'
-                            className='nav-link d-flex align-items-center text-black text-muted'
-                        >
-                            <i
-                                data-feather='tool'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) &&
-                                'Preventive Maintenance Schedule'}
-                        </Link>
-                    </li>
-                    <li
-                        className={`nav-item-li ${
-                            pathName === '/customers' ? 'active' : ''
-                        }`}
-                    >
-                        <Link
-                            to='/customers'
-                            className='nav-link d-flex align-items-center text-black text-muted'
-                        >
-                            <i
-                                data-feather='shield'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) && 'Preventive Maintenance'}
-                        </Link>
-                    </li>
-                    <li
-                        className={`nav-item-li ${
-                            pathName === '/customers' ? 'active' : ''
-                        }`}
-                    >
-                        <Link
-                            to='/customers'
-                            className='nav-link d-flex align-items-center text-black text-muted'
-                        >
-                            <i
-                                data-feather='alert-triangle'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) && 'Breakdown Maintenance'}
-                        </Link>
-                    </li>
-                    <li
-                        className={`nav-item-li ${
-                            pathName === '/customers' ? 'active' : ''
-                        }`}
-                    >
-                        <Link
-                            to='/customers'
-                            className='nav-link d-flex align-items-center text-black text-muted'
-                        >
-                            <i
-                                data-feather='file-text'
-                                className='me-2 custom-icon'
-                            ></i>{' '}
-                            {(isOpen || hoverOpen) && 'Maintenance Job Card'}
-                        </Link>
-                    </li>
                 </ul>
+
             </div>
         </div>
     );

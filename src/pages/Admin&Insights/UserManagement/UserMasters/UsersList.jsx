@@ -3,103 +3,142 @@ import { CustomTable } from "../../../../components/common/CustomTable/CustomTab
 import { useNavigate } from "react-router-dom";
 import { getRecords } from "../../../../services/api.service";
 import useFetchList from "../../../../utils/useFetchList";
+import usePagination from "../../../../utils/usePaginationUtils";
+import { useCallback, useEffect, useState } from "react";
+import { Edit, Eye } from "react-feather";
 
 const UsersList = () => {
   const navigate = useNavigate();
+  const [filters, setFilters] = useState({
+    name: "",
+    email_id: "",
+    "role_masters.role_name": "",
+    "organization.organization_name": "",
+    is_active: "",
+  });
+  const {
+    page,
+    pageSize,
+    nextPage,
+    previousPage,
+    lastPage,
+    firstPage,
+    handlePageSizeChange,
+    setPage,
+  } = usePagination();
+  const searchKeyword = Object.values(filters).filter(Boolean).join(" ");
+  const schema = localStorage.getItem("schema");
 
   const payload = {
     modelName: "user_masters",
-    schema: "public",
-    relations: [
+    schema: schema,
+    include: [
       {
-        module: "organization_masters",
-        moduleAs: "organization",
-      },
-      {
-        module: "role_masters",
-        moduleAs: "role",
-      },
-      {
-        module: "branch_masters",
-        moduleAs: "branch",
+        model: "role_masters",
+        as: "role_masters",
+        where: {
+          is_active: true,
+        },
       },
     ],
     search: {
-      searchKeyword: "",
+      searchKeyword: searchKeyword,
       field_name: [
-        "first_name",
-        "last_name",
+        "name",
         "email_id",
         "mobile_number",
         "username",
         "is_active",
-        "role.role_name",
-        "branch.branch_name",
+        "role_masters.role_name",
       ],
     },
     pagination: {
-      page: 1,
-      pageSize: 10000,
+      page: page,
+      pageSize: pageSize,
     },
   };
 
-  const { data, loading, error } = useFetchList("/listUser", payload);
+  const { data, count, loading, error } = useFetchList("/getRecords", payload);
+  const handlePageSizeChangeWrapper = useCallback(
+    (newSize) => {
+      if (newSize !== pageSize) {
+        handlePageSizeChange(newSize, count);
+        setPage(1);
+      }
+    },
+    [handlePageSizeChange, pageSize, count, setPage]
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [filters]);
 
   const columns = [
     {
-      key: "first_name",
-      label: "First Name",
+      key: "index",
+      label: "Sr.No",
+      render: (row, rowIndex) =>
+        (page - 1) * pageSize + rowIndex + 1,
+    },
+    {
+      key: "Action",
+      label: "Action",
       render: (row) => (
-        <div className="row-action-container">
-          <span className="fw-bold text-muted">{row?.first_name}</span>
-          <br />
-          <div className="action-links fw-bold">
-            <a
-              href="#view"
-              className="view-link text-muted"
+        <div
+          className="col-action-container fw-bold"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+            alignItems: "flex-start",
+          }}>
+          {/* View | Edit Buttons */}
+          <div className="d-flex align-items-center gap-2">
+            <button
+              title="View"
+              type="button"
+              className="btn btn-sm p-0 fw-bold text-muted"
               onClick={(e) => {
-                e.preventDefault(); // Prevent default anchor behavior
-                navigate(`/users-masters/view-user/${row.id}`); // Navigate with ID
+                e.preventDefault();
+                navigate(`/user-masters/view-user/${row?.id}`);
               }}>
-              View
-            </a>
-            {"   "}|{"   "}
-            <a
-              href="#edit"
-              className="edit-link text-muted"
+              <Eye size={18} color="#3385ff" />
+            </button>
+
+            {/* <span className="text-muted">|</span> */}
+
+            <button
+              title="Edit"
+              type="button"
+              className="btn btn-sm p-0 fw-bold text-muted"
               onClick={(e) => {
-                e.preventDefault(); // Prevent default anchor behavior
-                navigate(`/users-masters/update-user/${row.id}`); // Navigate with ID
+                e.preventDefault();
+                navigate(`/user-masters/update-user/${row?.id}`);
               }}>
-              Edit
-            </a>
+              <Edit size={18} color="#32CD32" />
+            </button>
           </div>
         </div>
       ),
     },
     {
-      key: "last_name",
-      label: "Last Name",
-      render: (row) => row?.last_name,
+      key: "name",
+      label: "Name",
+      render: (row) => (
+        <div className="row-action-container">
+          <span className="text-muted">{row?.name}</span>
+          <br />
+        </div>
+      ),
     },
     {
-      key: "role",
+      key: "role_masters.role_name",
       label: "Role",
-      render: (row) => row?.role?.role_name,
-    },
-    {
-      key: "branch",
-      label: "Branch",
-      render: (row) => row?.branch?.branch_name,
-    },
-    {
-      key: "organization",
-      label: "Organization",
-      render: (row) => row?.organization?.organization_name,
+      render: (row) => row?.role_masters?.role_name,
     },
     {
       key: "email_id",
-      label: "E-Mail",
+      label: "Email",
       render: (row) => row?.email_id,
     },
     {
@@ -110,15 +149,13 @@ const UsersList = () => {
     {
       key: "is_active",
       label: "status",
-      render: (row) => row?.is_active,
+      render: (row) => row?.is_active == true ? 'Active' : 'Inactive',
     },
   ];
   const filterableColumns = [
-    "first_name",
-    "last_name",
-    "role",
-    "branch",
-    "organization",
+    "name",
+    "role_masters.role_name",
+    "organization.organization_name",
     "email_id",
     "mobile_number",
     "is_active",
@@ -128,7 +165,7 @@ const UsersList = () => {
       <CustomBreadcrumb>
         <button
           class="btn btn-primary"
-          onClick={() => navigate("/users-masters/create-user")}
+          onClick={() => navigate("/user-masters/create-user")}
           style={{ fontSize: "13px" }}>
           {" "}
           + Add New User
@@ -142,6 +179,20 @@ const UsersList = () => {
             data={data}
             filterableColumns={filterableColumns}
             bordered={true}
+            pageIndexProp={page}
+            showPagination={true}
+            onPageSizeChange={handlePageSizeChangeWrapper}
+            currentPage={page}
+            nextToPage={nextPage}
+            lastToPage={() => lastPage(count)}
+            previousToPage={previousPage}
+            previousFirstToPage={firstPage}
+            totalCount={count}
+            customPageSize={pageSize}
+            onPageChange={setPage}
+            filters={filters}
+            setFilters={setFilters}
+            loading={loading}
           />
         </div>
       </div>

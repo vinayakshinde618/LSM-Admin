@@ -316,14 +316,24 @@ const validationRules = {
 
   UserCreate: {
     role_id: [required],
-    branch_id: [required],
-    first_name: [required, isAlphabet, maxLength(50)],
-    last_name: [required, isAlphabet, maxLength(50)],
+    name: [required, isAlphabet, maxLength(50)],
     email_id: [required, isEmail, maxLength(50)],
     username: [required,maxLength(50)],
     mobile_number: [required, isMobileNumber],
     //password: [required, minLength(4), maxLength(10)],
   },
+
+  StudentCreate: {
+    branch_id: [required],
+    floor_id: [required],
+    student_code: [required],
+    full_name: [required],
+    mobile_number: [required, isMobileNumber],
+    email_id: [required, isEmail],
+    gender: [required],
+    status: [required]
+  },
+
 
   CountryCreate: {
     country_name: [required, isAlphabet, maxLength(50)],
