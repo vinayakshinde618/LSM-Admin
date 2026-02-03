@@ -251,6 +251,7 @@ const CreateSeat = () => {
 
     const schema = localStorage.getItem("schema");
     const userId = localStorage.getItem("userId");
+    const tenantId = localStorage.getItem("tenantId");
     const payload = {
       modelName: "seat_masters",
       schema: schema,
@@ -260,6 +261,7 @@ const CreateSeat = () => {
         seat_number: formData?.seat_number,
         seat_type: formData?.seat_type,
         is_active: formData?.is_active,
+        tenant_id: tenantId,
         created_by: userId,
         updated_by: userId,
       },

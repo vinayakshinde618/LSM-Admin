@@ -45,8 +45,8 @@ import TermsAndConditionsList from "../pages/Admin&Insights/Administrator/TermsA
 import CreateTermsAndConditions from "../pages/Admin&Insights/Administrator/TermsAndConditions/CreateTermsAndConditions";
 import ViewTermsAndConditions from "../pages/Admin&Insights/Administrator/TermsAndConditions/ViewTermsAndConditions";
 import RoleMastersList from "../pages/Admin&Insights/UserManagement/RoleMasters/RoleListing";
-import CreateRole from "../pages/Admin&Insights/UserManagement/UserManagement/RoleMasters/CreateRole";
-import ViewRole from "../pages/Admin&Insights/UserManagement/UserManagement/RoleMasters/ViewRole";
+import CreateRole from "../pages/Admin&Insights/UserManagement/RoleMasters/CreateRole";
+import ViewRole from "../pages/Admin&Insights/UserManagement/RoleMasters/ViewRole";
 import SeatBookingList from "../pages/seat-bookings/SeatBookingList";
 import CreateSeatBooking from "../pages/seat-bookings/CreateSeatBooking";
 
@@ -130,6 +130,7 @@ const protectedRoutes = [
     // seat-bookings
     { path: "/seat-booking", element: <SeatBookingList /> },
     { path: "/seat-booking/create", element: <CreateSeatBooking /> },
+    { path: "/seat-bookings/update/:id", element: <CreateSeatBooking /> },
 
 ];
 

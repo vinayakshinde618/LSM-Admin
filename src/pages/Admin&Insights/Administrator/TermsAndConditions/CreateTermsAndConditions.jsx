@@ -98,6 +98,7 @@ const CreateTermsAndConditions = () => {
     const schema = localStorage.getItem("schema") || "public";
     const userId = localStorage.getItem("userId");
     const organizationId = localStorage.getItem("organizationId");
+    const tenantId = localStorage.getItem("tenantId");
 
     const payload = {
       modelName: "term_and_condition_masters",
@@ -109,6 +110,7 @@ const CreateTermsAndConditions = () => {
         is_active: formData.is_active ? "Active" : "Inactive",
         created_by: userId,
         updated_by: userId,
+        tenant_id: tenantId
       },
     };
 
@@ -206,7 +208,7 @@ const CreateTermsAndConditions = () => {
                           },
                         });
                       }}
-                      onChange={() => {}}
+                      onChange={() => { }}
                       config={{
                         height: 400,
                       }}

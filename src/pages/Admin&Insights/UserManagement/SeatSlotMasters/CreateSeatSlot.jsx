@@ -13,6 +13,7 @@ const CreateSeatSlot = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const schema = localStorage.getItem("schema");
+  const tenantId = localStorage.getItem("tenantId");
 
   const [formData, setFormData] = useState({
     tenant_id: null,
@@ -95,6 +96,7 @@ const CreateSeatSlot = () => {
       ...formData,
       start_time: formData.start_time ? `2025-01-01T${formData.start_time}:00` : null,
       end_time: formData.end_time ? `2025-01-01T${formData.end_time}:00` : null,
+      tenant_id: tenantId
     };
 
     const payload = {

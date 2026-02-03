@@ -12,6 +12,7 @@ const CreateExpenseType = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const schema = localStorage.getItem("schema");
+  const tenantId = localStorage.getItem("tenantId");
 
   const [formData, setFormData] = useState({
     tenant_id: null,
@@ -69,7 +70,7 @@ const CreateExpenseType = () => {
       return;
     }
 
-    const inputPayload = { ...formData };
+    const inputPayload = { ...formData, tenant_id: tenantId };
 
     const payload = {
       modelName: "expense_type_masters",

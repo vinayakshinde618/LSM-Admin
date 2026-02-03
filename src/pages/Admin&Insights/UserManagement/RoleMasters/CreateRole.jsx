@@ -73,12 +73,12 @@ const CreateRole = () => {
 
     const schema = localStorage.getItem("schema");
     const userId = localStorage.getItem("userId");
-    const organization_id = localStorage.getItem("organizationId");
+    const tenantId = localStorage.getItem("tenantId");
     const payload = {
       modelName: "role_masters",
       schema: schema,
       inputData: {
-        organization_id: organization_id,
+        tenant_id: tenantId,
         role_name: formData?.role_name,
         is_active: formData?.is_active,
         created_by: userId,
@@ -172,9 +172,8 @@ const CreateRole = () => {
                       type="text"
                       name="role_name"
                       placeholder="Enter Role"
-                      className={`form-control font-size-13 ${
-                        errors?.role_name ? "is-invalid" : ""
-                      }`}
+                      className={`form-control font-size-13 ${errors?.role_name ? "is-invalid" : ""
+                        }`}
                       value={formData?.role_name}
                       onChange={handleChange}
                       autoComplete="off"
@@ -205,8 +204,8 @@ const CreateRole = () => {
                   className="btn btn-primary"
                   style={{ width: "100px", fontSize: "13px" }}
                   disabled={submitLoading}
-                  >
-                 {submitLoading ? (
+                >
+                  {submitLoading ? (
                     <>
                       <span
                         className="spinner-border spinner-border-sm me-2"

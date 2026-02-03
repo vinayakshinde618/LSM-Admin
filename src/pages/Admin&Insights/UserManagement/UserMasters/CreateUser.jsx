@@ -153,13 +153,13 @@ const CreateUser = () => {
     setErrors({});
 
     const schema = localStorage.getItem("schema");
-    const organization_id = localStorage.getItem("organizationId");
+    const tenantId = localStorage.getItem("tenantId");
 
     const payload = {
       modelName: "user_masters",
       schema: schema,
       inputData: {
-        organization_id: organization_id,
+        tenant_id: tenantId,
         role_id: formData?.role_id,
         name: formData?.name,
         email_id: formData?.email_id,
@@ -318,7 +318,7 @@ const CreateUser = () => {
                     </div>
                   </div>
 
-                                    <div className="mb-3">
+                  <div className="mb-3">
                     <label className="form-label custom-label">
                       Email <span className="text-danger">*</span>
                     </label>

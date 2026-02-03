@@ -13,7 +13,8 @@ const CreateSeatBooking = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const schema = localStorage.getItem("schema");
-    const userId = 1;
+    const userId = localStorage.getItem("userId");;
+    const tenantId = localStorage.getItem("tenantId");;
 
     const [formData, setFormData] = useState({
         branch_id: null,
@@ -25,6 +26,7 @@ const CreateSeatBooking = () => {
         start_date: "",
         end_date: "",
         status: 1,
+        is_active: true
     });
 
     const [errors, setErrors] = useState({});
@@ -56,19 +58,67 @@ const CreateSeatBooking = () => {
 
     const { data, loading } = useFetchById("/getRecords", payloadById);
 
+    // useEffect(() => {
+    //     if (id && data?.length) {
+    //         const booking = data[0];
+    //         setFormData({ ...booking });
+
+    //         setBranchSelect({ label: booking.branch_name, value: booking.branch_id });
+    //         setFloorSelect({ label: booking.floor_name, value: booking.floor_id });
+    //         setStudentSelect({ label: booking.full_name, value: booking.student_id });
+    //         setSeatSelect({ label: booking.seat_number, value: booking.seat_id });
+    //         //   setSlotSelect({ label: booking.slot_name, value: booking.slot_id });
+    //         setPlanSelect({ label: booking.plan_name, value: booking.plan_id });
+    //     }
+    // }, [data, id]);
+
     useEffect(() => {
         if (id && data?.length) {
             const booking = data[0];
             setFormData({ ...booking });
-
-            setBranchSelect({ label: booking.branch_name, value: booking.branch_id });
-            setFloorSelect({ label: booking.floor_name, value: booking.floor_id });
-            setStudentSelect({ label: booking.full_name, value: booking.student_id });
-            setSeatSelect({ label: booking.seat_number, value: booking.seat_id });
-            //   setSlotSelect({ label: booking.slot_name, value: booking.slot_id });
-            setPlanSelect({ label: booking.plan_name, value: booking.plan_id });
         }
     }, [data, id]);
+    useEffect(() => {
+        if (!id || !data?.length || !branchOptions.length) return;
+
+        const booking = data[0];
+        const branch = branchOptions.find(b => b.value === booking.branch_id);
+
+        if (branch) setBranchSelect(branch);
+    }, [branchOptions, data, id]);
+    useEffect(() => {
+        if (!id || !data?.length || !floorOptions.length) return;
+
+        const booking = data[0];
+        const floor = floorOptions.find(f => f.value === booking.floor_id);
+
+        if (floor) setFloorSelect(floor);
+    }, [floorOptions, data, id]);
+    useEffect(() => {
+        if (!id || !data?.length || !studentOptions.length) return;
+
+        const booking = data[0];
+        const student = studentOptions.find(s => s.value === booking.student_id);
+
+        if (student) setStudentSelect(student);
+    }, [studentOptions, data, id]);
+    useEffect(() => {
+        if (!id || !data?.length || !seatOptions.length) return;
+
+        const booking = data[0];
+        const seat = seatOptions.find(s => s.value === booking.seat_id);
+
+        if (seat) setSeatSelect(seat);
+    }, [seatOptions, data, id]);
+    useEffect(() => {
+        if (!id || !data?.length || !planOptions.length) return;
+
+        const booking = data[0];
+        const plan = planOptions.find(p => p.value === booking.plan_id);
+
+        if (plan) setPlanSelect(plan);
+    }, [planOptions, data, id]);
+
 
     /* ================= DROPDOWNS ================= */
 
@@ -122,7 +172,7 @@ const CreateSeatBooking = () => {
                         model: "seat_bookings",
                         as: "seat_bookings",
                         where: { status: 1 },
-                        required: false, // IMPORTANT
+                        required: false,
                     },
                 ],
                 whereCondition: {
@@ -133,9 +183,22 @@ const CreateSeatBooking = () => {
             const res = await getRecords(payload, "/getRecords");
 
             if (res?.data) {
-                // ✅ Filter seats with NO active bookings
+                const bookingSeatId = id ? data?.[0]?.seat_id : null;
+
                 const availableSeats = res.data
-                    .filter(seat => !seat.seat_bookings || seat.seat_bookings.length === 0)
+                    .filter(seat => {
+                        // ✅ allow seat if no active booking
+                        if (!seat.seat_bookings || seat.seat_bookings.length === 0) {
+                            return true;
+                        }
+
+                        // ✅ allow seat if it's the current booking seat (EDIT MODE)
+                        if (bookingSeatId && seat.id === bookingSeatId) {
+                            return true;
+                        }
+
+                        return false;
+                    })
                     .map(seat => ({
                         label: seat.seat_number,
                         value: seat.id,
@@ -146,7 +209,7 @@ const CreateSeatBooking = () => {
         };
 
         fetchAvailableSeats();
-    }, [floorSelect]);
+    }, [floorSelect, id, data]);
 
 
     /* ================= HANDLERS ================= */
@@ -180,6 +243,7 @@ const CreateSeatBooking = () => {
                 schema,
                 inputData: {
                     ...formData,
+                    tenant_id: tenantId,
                     created_by: userId,
                     updated_by: userId,
                 },
@@ -234,11 +298,23 @@ const CreateSeatBooking = () => {
                         <div className="row">
                             <div className="col-md-6">
                                 <label>Start Date</label>
-                                <input type="date" name="start_date" className="form-control" onChange={handleChange} />
+                                <input
+                                    type="date"
+                                    name="start_date"
+                                    className="form-control"
+                                    value={formData.start_date?.split("T")[0] || ""}
+                                    onChange={handleChange}
+                                />
                             </div>
                             <div className="col-md-6">
                                 <label>End Date</label>
-                                <input type="date" name="end_date" className="form-control" onChange={handleChange} />
+                                <input
+                                    type="date"
+                                    name="end_date"
+                                    className="form-control"
+                                    value={formData.end_date?.split("T")[0] || ""}
+                                    onChange={handleChange}
+                                />
                             </div>
                         </div>
 

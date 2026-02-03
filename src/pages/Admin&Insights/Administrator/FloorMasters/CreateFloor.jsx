@@ -144,6 +144,7 @@ const CreateFloor = () => {
 
     const schema = localStorage.getItem("schema");
     const userId = localStorage.getItem("userId");
+    const tenantId = localStorage.getItem("tenantId");
     const organization_id = localStorage.getItem("organizationId");
     const payload = {
       modelName: "floor_masters",
@@ -154,6 +155,7 @@ const CreateFloor = () => {
         floor_name: formData?.floor_name,
         capacity: parseInt(formData?.capacity),
         is_active: formData?.is_active,
+        tenant_id: tenantId,
         created_by: userId,
         updated_by: userId,
       },

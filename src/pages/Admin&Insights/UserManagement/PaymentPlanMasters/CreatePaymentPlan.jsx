@@ -13,6 +13,7 @@ const CreatePaymentPlan = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const schema = localStorage.getItem("schema");
+  const tenantId = localStorage.getItem("tenantId");
 
   const [formData, setFormData] = useState({
     tenant_id: null,
@@ -103,6 +104,7 @@ const CreatePaymentPlan = () => {
       ...formData,
       duration_days: formData.duration_days ? parseInt(formData.duration_days) : null,
       amount: formData.amount ? parseFloat(formData.amount) : null,
+      tenant_id: tenantId
     };
 
     const payload = {

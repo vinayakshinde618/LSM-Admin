@@ -14,6 +14,7 @@ const CreateBranch = () => {
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
     const userId = localStorage.getItem("userId");
+    const tenantId = localStorage.getItem("tenantId");
     const schema = localStorage.getItem("schema");
 
     const payload = {
@@ -68,6 +69,7 @@ const CreateBranch = () => {
                 inputData: {
                     branch_name: formData.branch_name,
                     is_active: formData.is_active, // Ensure correct values
+                    tenant_id: tenantId,
                     created_by: userId,
                     updated_by: userId,
                 },

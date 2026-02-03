@@ -15,7 +15,6 @@ const CreateStudent = () => {
   const schema = localStorage.getItem("schema");
 
   const [formData, setFormData] = useState({
-    tenant_id: null,
     branch_id: null,
     floor_id: null,
     student_code: null,
@@ -168,12 +167,14 @@ const CreateStudent = () => {
       setErrors(newErrors);
       return;
     }
+    const tenantId = localStorage.getItem("tenantId");
 
     const payload = {
       modelName: "student_masters",
       schema: schema,
       inputData: {
         ...formData,
+        tenant_id: tenantId
       },
     };
 
