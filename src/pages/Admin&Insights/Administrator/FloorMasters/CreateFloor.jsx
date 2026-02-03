@@ -238,9 +238,8 @@ const CreateFloor = () => {
                       Branch <span className="text-danger">*</span>
                     </label>
                     <Select
-                      className={`font-size-13 ${
-                        errors?.branch_id ? "is-invalid" : ""
-                      }`}
+                      className={`font-size-13 ${errors?.branch_id ? "is-invalid" : ""
+                        }`}
                       options={branchOptions}
                       value={branchSelect}
                       onChange={(Option) => handleBranchSelect(Option)}
@@ -300,9 +299,8 @@ const CreateFloor = () => {
                       type="text"
                       name="floor_name"
                       placeholder="Enter Floor Name"
-                      className={`form-control font-size-13 ${
-                        errors?.floor_name ? "is-invalid" : ""
-                      }`}
+                      className={`form-control font-size-13 ${errors?.floor_name ? "is-invalid" : ""
+                        }`}
                       value={formData?.floor_name}
                       onChange={handleChange}
                     />
@@ -322,9 +320,8 @@ const CreateFloor = () => {
                       type="number"
                       name="capacity"
                       placeholder="Enter Capacity"
-                      className={`form-control font-size-13 ${
-                        errors?.capacity ? "is-invalid" : ""
-                      }`}
+                      className={`form-control font-size-13 ${errors?.capacity ? "is-invalid" : ""
+                        }`}
                       value={formData?.capacity}
                       onChange={handleChange}
                     />

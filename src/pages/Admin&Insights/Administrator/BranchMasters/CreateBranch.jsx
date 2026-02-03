@@ -13,10 +13,12 @@ const CreateBranch = () => {
     });
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
+    const userId = localStorage.getItem("userId");
+    const schema = localStorage.getItem("schema");
 
     const payload = {
         modelName: "branch_masters",
-        schema: "public",
+        schema: schema,
         whereCondition: { id: parseInt(id) }
     };
     
@@ -62,12 +64,12 @@ const CreateBranch = () => {
         
             const payload = {
                 modelName: "branch_masters",
-                schema: "public",
+                schema: schema,
                 inputData: {
                     branch_name: formData.branch_name,
                     is_active: formData.is_active, // Ensure correct values
-                    created_by: 1,
-                    updated_by: 1,
+                    created_by: userId,
+                    updated_by: userId,
                 },
             }; 
             try {

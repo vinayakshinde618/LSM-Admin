@@ -30,7 +30,7 @@ export const saveRecords = async (payload, endpoint) => {
 
 export const getRecords = async (payload, endpoint, include_schema = true) => {
   try {
-    const schema = localStorage.getItem("schema");
+    const schema = localStorage.getItem("schema") || 'public';
 
     // const updatedPayload = {
     //   ...payload,
@@ -49,6 +49,36 @@ export const getRecords = async (payload, endpoint, include_schema = true) => {
     return response.json();
   } catch (error) {
     console.error("fetahcData Error fetching data:", error);
+    throw error;
+  }
+};
+
+/**
+ * GET request handler — appends query params from the payload object onto the URL.
+ * @param {object} params   - key/value pairs that become ?key=value&... on the URL
+ * @param {string} endpoint - path after /api  (e.g. "/dashboard/summary/1/1")
+ * @returns {Promise<any>}  - parsed JSON response
+ */
+export const getRecordsGet = async (params = {}, endpoint) => {
+  try {
+    // Build query string from params object (skip empty values)
+    const query = Object.entries(params)
+      .filter(([, value]) => value !== undefined && value !== null && value !== "")
+      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+      .join("&");
+
+    const fullUrl = apiUrl + endpoint + (query ? `?${query}` : "");
+
+    const response = await fetch(fullUrl, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    return response.json();
+  } catch (error) {
+    console.error("getRecordsGet Error fetching data:", error);
     throw error;
   }
 };

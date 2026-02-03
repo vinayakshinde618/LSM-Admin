@@ -44,6 +44,14 @@ import ViewExpenseType from "../pages/Admin&Insights/UserManagement/ExpensesType
 import TermsAndConditionsList from "../pages/Admin&Insights/Administrator/TermsAndConditions/TermsAndConditionsList";
 import CreateTermsAndConditions from "../pages/Admin&Insights/Administrator/TermsAndConditions/CreateTermsAndConditions";
 import ViewTermsAndConditions from "../pages/Admin&Insights/Administrator/TermsAndConditions/ViewTermsAndConditions";
+import RoleMastersList from "../pages/Admin&Insights/UserManagement/RoleMasters/RoleListing";
+import CreateRole from "../pages/Admin&Insights/UserManagement/UserManagement/RoleMasters/CreateRole";
+import ViewRole from "../pages/Admin&Insights/UserManagement/UserManagement/RoleMasters/ViewRole";
+import SeatBookingList from "../pages/seat-bookings/SeatBookingList";
+import CreateSeatBooking from "../pages/seat-bookings/CreateSeatBooking";
+
+import Login from "../pages/Authentications/Login/Login";
+import ForgetPassword from "../pages/Authentications/ForgotPassword/ForgotPassword";
 
 const protectedRoutes = [
     { path: '/', element: <Dashboard /> },
@@ -70,6 +78,12 @@ const protectedRoutes = [
     { path: "/seat-masters/create-seat", element: <CreateSeat /> },
     { path: "/seat-masters/update-seat/:id", element: <CreateSeat /> },
     { path: "/seat-masters/view-seat/:id", element: <ViewSeat /> },
+
+    // role masters
+    { path: "/role-masters", element: <RoleMastersList /> },
+    { path: "/role-masters/create-role", element: <CreateRole /> },
+    { path: "/role-masters/update-role/:id", element: <CreateRole /> },
+    { path: "/role-masters/view-role/:id", element: <ViewRole /> },
 
     // user masters
     { path: "/user-masters", element: <UserList /> },
@@ -113,12 +127,25 @@ const protectedRoutes = [
 
     { path: "/menu-access-masters", element: <MenuAccessMaster /> },
 
+    // seat-bookings
+    { path: "/seat-booking", element: <SeatBookingList /> },
+    { path: "/seat-booking/create", element: <CreateSeatBooking /> },
 
 ];
+
+const publicRoutes = [
+    { path: "/login", element: <Login /> },
+    { path: "/forgot-password", element: <ForgetPassword /> },
+];
+
 const AppRoutes = () => {
     return (
         <Router>
             <Routes>
+                {publicRoutes.map(({ path, element }) => (
+                    <Route key={path} path={path} element={element} />
+                ))}
+
                 {protectedRoutes.map(({ path, element }) => (
                     <Route
                         key={path}

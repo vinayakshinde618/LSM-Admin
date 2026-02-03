@@ -96,45 +96,6 @@ export const CustomTable = ({
     );
   };
 
-  // Fetch branch options
-  useEffect(() => {
-    const fetchBranches = async () => {
-      try {
-        const payload = {
-          modelName: "branch_masters",
-          include: [
-            {
-              model: "wos",
-              as: "workOrders",
-              attributes: [],
-              required: true,
-              where: {
-                is_active: "Active"
-              }
-            }
-          ],
-          schema: schema,
-          whereCondition: {
-            is_active: "Active"
-          }
-        };
-        const responseData = await getRecords(payload, "/listBranch");
-        if (responseData?.data?.length > 0) {
-          setBranchOptions(
-            responseData?.data?.map((item) => ({
-              label: item?.branch_name,
-              value: item.id,
-            }))
-          );
-        }
-      } catch (error) {
-        console.error("Error fetching branches:", error);
-      }
-    };
-
-    fetchBranches();
-  }, []);
-
   // Fetch client options
   useEffect(() => {
     const fetchClients = async () => {
