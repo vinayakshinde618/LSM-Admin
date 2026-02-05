@@ -1,5 +1,5 @@
-// export const baseURL = import.meta.env.VITE_API_BASE_URL;
-export const baseURL = "http://localhost:1000/";
+export const baseURL = import.meta.env.VITE_API_BASE_URL;
+// export const baseURL = "http://localhost:1000/";
 export const imageURL = baseURL + "uploads/";
 export const apiUrl = baseURL + "api";
 export const api = apiUrl;
