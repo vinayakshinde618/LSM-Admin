@@ -9,6 +9,24 @@ import { useCustomAlert } from "../../components/common/CustomModal/useCustomAle
 import CustomModal from "../../components/common/CustomModal/CustomModal";
 import { validate } from "../../components/Valadations/Validate";
 
+/* ─── Date helpers ─────────────────────────────────────────────────────────── */
+const getTodayStr = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+};
+
+const addDays = (dateStr, days) => {
+    const d = new Date(dateStr);
+    d.setDate(d.getDate() + days);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+};
+
 const CreateSeatBooking = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -23,7 +41,7 @@ const CreateSeatBooking = () => {
         seat_id: null,
         // slot_id: null,
         plan_id: null,
-        start_date: "",
+        start_date: getTodayStr(),   // auto-set to today for new bookings
         end_date: "",
         status: 1,
         is_active: true
@@ -58,20 +76,6 @@ const CreateSeatBooking = () => {
 
     const { data, loading } = useFetchById("/getRecords", payloadById);
 
-    // useEffect(() => {
-    //     if (id && data?.length) {
-    //         const booking = data[0];
-    //         setFormData({ ...booking });
-
-    //         setBranchSelect({ label: booking.branch_name, value: booking.branch_id });
-    //         setFloorSelect({ label: booking.floor_name, value: booking.floor_id });
-    //         setStudentSelect({ label: booking.full_name, value: booking.student_id });
-    //         setSeatSelect({ label: booking.seat_number, value: booking.seat_id });
-    //         //   setSlotSelect({ label: booking.slot_name, value: booking.slot_id });
-    //         setPlanSelect({ label: booking.plan_name, value: booking.plan_id });
-    //     }
-    // }, [data, id]);
-
     useEffect(() => {
         if (id && data?.length) {
             const booking = data[0];
@@ -80,43 +84,33 @@ const CreateSeatBooking = () => {
     }, [data, id]);
     useEffect(() => {
         if (!id || !data?.length || !branchOptions.length) return;
-
         const booking = data[0];
         const branch = branchOptions.find(b => b.value === booking.branch_id);
-
         if (branch) setBranchSelect(branch);
     }, [branchOptions, data, id]);
     useEffect(() => {
         if (!id || !data?.length || !floorOptions.length) return;
-
         const booking = data[0];
         const floor = floorOptions.find(f => f.value === booking.floor_id);
-
         if (floor) setFloorSelect(floor);
     }, [floorOptions, data, id]);
     useEffect(() => {
         if (!id || !data?.length || !studentOptions.length) return;
-
         const booking = data[0];
         const student = studentOptions.find(s => s.value === booking.student_id);
-
         if (student) setStudentSelect(student);
     }, [studentOptions, data, id]);
     useEffect(() => {
         if (!id || !data?.length || !seatOptions.length) return;
-
         const booking = data[0];
         const seat = seatOptions.find(s => s.value === booking.seat_id);
-
         if (seat) setSeatSelect(seat);
     }, [seatOptions, data, id]);
     useEffect(() => {
         if (!id || !data?.length || !planOptions.length) return;
-
         const booking = data[0];
         const plan = planOptions.find(p => p.value === booking.plan_id);
-
-        if (plan) setPlanSelect(plan);
+        if (plan) setPlanSelect(plan);   // plan already has amount & duration_days
     }, [planOptions, data, id]);
 
 
@@ -146,6 +140,8 @@ const CreateSeatBooking = () => {
         fetchOptions("payment_plans", setPlanOptions, i => ({
             label: i.plan_name,
             value: i.id,
+            amount: i.amount,               // stored for read-only display
+            duration_days: i.duration_days, // stored for end_date calculation
         }));
     }, []);
 
@@ -167,14 +163,14 @@ const CreateSeatBooking = () => {
             const payload = {
                 modelName: "seat_masters",
                 schema,
-                include: [
-                    {
-                        model: "seat_bookings",
-                        as: "seat_bookings",
-                        where: { status: 1 },
-                        required: false,
-                    },
-                ],
+                // include: [
+                //     {
+                //         model: "seat_bookings",
+                //         as: "seat_bookings",
+                //         where: { status: 1 },
+                //         required: false,
+                //     },
+                // ],
                 whereCondition: {
                     floor_id: floorSelect.value,
                 },
@@ -219,10 +215,41 @@ const CreateSeatBooking = () => {
         setFormData(prev => ({ ...prev, [field]: option?.value || null }));
     };
 
+    // Custom plan handler: sets plan, then auto-fills start & end dates
+    const handlePlanSelect = (option) => {
+        setPlanSelect(option);
+        if (!option) {
+            setFormData(prev => ({ ...prev, plan_id: null }));
+            return;
+        }
+
+        setFormData(prev => {
+            const startDate = prev.start_date || getTodayStr();
+            const endDate = option.duration_days
+                ? addDays(startDate, option.duration_days)
+                : prev.end_date;
+            return {
+                ...prev,
+                plan_id: option.value,
+                start_date: startDate,
+                end_date: endDate,
+            };
+        });
+    };
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
+
+    // Recalculate end_date whenever start_date changes (if a plan is already selected)
+    useEffect(() => {
+        if (planSelect?.duration_days && formData.start_date) {
+            const endDate = addDays(formData.start_date, planSelect.duration_days);
+            setFormData(prev => ({ ...prev, end_date: endDate }));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [formData.start_date]);
 
     /* ================= SUBMIT ================= */
 
@@ -288,16 +315,78 @@ const CreateSeatBooking = () => {
                     <form onSubmit={handleSubmit}>
                         {(loading || submitLoading) && <Loader blur />}
 
-                        <SelectField label="Branch" options={branchOptions} value={branchSelect} onChange={handleSelect("branch_id", setBranchSelect)} />
-                        <SelectField label="Floor" options={floorOptions} value={floorSelect} onChange={handleSelect("floor_id", setFloorSelect)} />
-                        <SelectField label="Student" options={studentOptions} value={studentSelect} onChange={handleSelect("student_id", setStudentSelect)} />
-                        <SelectField label="Seat" options={seatOptions} value={seatSelect} onChange={handleSelect("seat_id", setSeatSelect)} />
-                        {/* <SelectField label="Slot" options={slotOptions} value={slotSelect} onChange={handleSelect("slot_id", setSlotSelect)} /> */}
-                        <SelectField label="Plan" options={planOptions} value={planSelect} onChange={handleSelect("plan_id", setPlanSelect)} />
-
                         <div className="row">
                             <div className="col-md-6">
-                                <label>Start Date</label>
+                                <SelectField
+                                    label="Branch"
+                                    options={branchOptions}
+                                    value={branchSelect}
+                                    onChange={handleSelect("branch_id", setBranchSelect)}
+                                />
+                            </div>
+
+                            <div className="col-md-6">
+                                <SelectField
+                                    label="Floor"
+                                    options={floorOptions}
+                                    value={floorSelect}
+                                    onChange={handleSelect("floor_id", setFloorSelect)}
+                                />
+                            </div>
+
+                            <div className="col-md-6">
+                                <SelectField
+                                    label="Student"
+                                    options={studentOptions}
+                                    value={studentSelect}
+                                    onChange={handleSelect("student_id", setStudentSelect)}
+                                />
+                            </div>
+
+                            <div className="col-md-6">
+                                <SelectField
+                                    label="Seat"
+                                    options={seatOptions}
+                                    value={seatSelect}
+                                    onChange={handleSelect("seat_id", setSeatSelect)}
+                                />
+                            </div>
+
+                            {/* ── Plan + read-only plan details ── */}
+                            <div className="col-md-6">
+                                <SelectField
+                                    label="Plan"
+                                    options={planOptions}
+                                    value={planSelect}
+                                    onChange={handlePlanSelect}
+                                />
+                            </div>
+
+                            <div className="col-md-3">
+                                <label className="form-label">Plan Amount (₹)</label>
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={planSelect?.amount ?? ""}
+                                    readOnly
+                                    placeholder="—"
+                                />
+                            </div>
+
+                            <div className="col-md-3">
+                                <label className="form-label">Duration (Days)</label>
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={planSelect?.duration_days ?? ""}
+                                    readOnly
+                                    placeholder="—"
+                                />
+                            </div>
+
+                            {/* ── Dates ── */}
+                            <div className="col-md-6">
+                                <label className="form-label">Start Date</label>
                                 <input
                                     type="date"
                                     name="start_date"
@@ -306,8 +395,9 @@ const CreateSeatBooking = () => {
                                     onChange={handleChange}
                                 />
                             </div>
+
                             <div className="col-md-6">
-                                <label>End Date</label>
+                                <label className="form-label">End Date</label>
                                 <input
                                     type="date"
                                     name="end_date"
