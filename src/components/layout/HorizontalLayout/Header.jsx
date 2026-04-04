@@ -31,6 +31,21 @@ const Header = ({ toggleSidebar, isMobile }) => {
         setIsMounted(true);
     }, []);
 
+    // Auto-logout after 1 day of inactivity
+    useEffect(() => {
+        const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+        const checkExpiry = () => {
+            const loginTime = localStorage.getItem("loginTime");
+            if (!loginTime || Date.now() - Number(loginTime) > ONE_DAY_MS) {
+                localStorage.clear();
+                window.location.replace("/login");
+            }
+        };
+        checkExpiry();
+        const interval = setInterval(checkExpiry, 60 * 1000); // check every minute
+        return () => clearInterval(interval);
+    }, []);
+
     useEffect(() => {
         feather.replace(); // Initialize Feather icons
     }, [showDropdown, activeMenu]);

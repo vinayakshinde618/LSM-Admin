@@ -65,6 +65,8 @@ const Login = () => {
       const response = await saveRecords(payload, "/auth/login");
       if (response?.code == 1) {
         localStorage.setItem("authUser", JSON.stringify(response?.data));
+        localStorage.setItem("token", response?.data?.token);
+        localStorage.setItem("loginTime", Date.now().toString());
         localStorage.setItem("tenantId", response?.data?.user?.tenant_id);
         localStorage.setItem("userId", response?.data?.user?.id);
         localStorage.setItem("roleId", response?.data?.user?.role_id);

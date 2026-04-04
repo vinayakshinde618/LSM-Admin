@@ -1,4 +1,9 @@
 export const baseURL = import.meta.env.VITE_API_BASE_URL;
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+  return token ? { "Authorization": `Bearer ${token}` } : {};
+};
 // export const baseURL = "http://localhost:1000/";
 export const imageURL = baseURL + "uploads/";
 export const apiUrl = baseURL + "api";
@@ -15,11 +20,12 @@ export const saveRecords = async (payload, endpoint) => {
 
     // Fetch token from localStorage
     const response = await fetch(apiUrl + endpoint, {
-      method: "POST", // Use POST method
+      method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...getAuthHeaders(),
       },
-      body: JSON.stringify(updatedPayload), // Stringify the payload
+      body: JSON.stringify(updatedPayload),
     });
     return response.json();
   } catch (error) {
@@ -43,6 +49,7 @@ export const getRecords = async (payload, endpoint, include_schema = true) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...getAuthHeaders(),
       },
       body: JSON.stringify(updatedPayload),
     });
@@ -73,6 +80,7 @@ export const getRecordsGet = async (params = {}, endpoint) => {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
+        ...getAuthHeaders(),
       },
     });
 

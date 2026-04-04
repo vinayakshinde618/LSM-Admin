@@ -52,6 +52,7 @@ import CreateSeatBooking from "../pages/seat-bookings/CreateSeatBooking";
 
 import Login from "../pages/Authentications/Login/Login";
 import ForgetPassword from "../pages/Authentications/ForgotPassword/ForgotPassword";
+import PrivateRoute from "./PrivateRoute";
 
 const protectedRoutes = [
     { path: '/', element: <Dashboard /> },
@@ -151,7 +152,11 @@ const AppRoutes = () => {
                     <Route
                         key={path}
                         path={path}
-                        element={<VerticalLayout>{element}</VerticalLayout>}
+                        element={
+                            <PrivateRoute>
+                                <VerticalLayout>{element}</VerticalLayout>
+                            </PrivateRoute>
+                        }
                     />
                 ))}
             </Routes>
